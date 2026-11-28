@@ -13,7 +13,7 @@
 body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--body)}
 button,input,textarea{font:inherit;color:inherit}
 .view{display:none;min-height:100%}.view.on{display:block}
-#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:var(--mut);opacity:.75;z-index:99}
+#sync{position:fixed;left:10px;bottom:6px;font-size:12px;color:#fff;opacity:.7;z-index:99;display:none}#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:var(--mut);opacity:.75;z-index:99}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 #v-home.on{display:grid;place-items:center;text-align:center;padding:30px;background:radial-gradient(ellipse at 50% -10%,#2a3a8a,transparent 60%),var(--bg)}
 #v-home h1{font:400 clamp(36px,7vw,84px)/1 var(--disp);color:var(--ac)}
@@ -146,7 +146,7 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
 </style>
 </head>
 <body>
-<div id="ver"></div><div id="toast"></div>
+<div id="ver"></div><div id="sync"></div><div id="toast"></div>
 
 <div class="view" id="v-home"><div>
   <h1>🎓 Desfile de<br>Graduación</h1>
@@ -168,7 +168,7 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
       <li>Arrastra las filas para cambiar el orden. ▶ llama al graduado al podio.</li>
       <li>⏭ Siguiente marca al actual como listo y llama al que sigue.</li>
       <li>Si alguien no llega: botón <b>⏳ Atrasado</b> lo manda al final; cuando llegue pulsa <b>✅ Llegó</b> y pasa de siguiente.</li>
-      <li>Abre la pantalla pública (proyector, tecla F o doble clic = pantalla completa) y la auxiliar en otros equipos con los enlaces de abajo.</li>
+      <li>Abre la pantalla pública (proyector, tecla F o doble clic = pantalla completa) y la auxiliar en otros equipos con los enlaces de abajo. Cópialos con el botón: llevan el código de sala; sin él las otras pantallas no se sincronizan.</li>
     </ol></details></div>
     <div class="card"><h3>Ahora en el podio</h3>
       <div id="now" class="row" style="margin-bottom:10px"></div>
@@ -205,7 +205,7 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='1.1',KEY='grad_v1';
+const VER='1.2',KEY='grad_v1';
 const DEF={title:'Ceremonia de Graduación',inst:'',career:'',detail:'',logo:'',ac:'#f6bd4a',gs:[],cur:null,media:'foto',video:'',ts:0};
 let S=Object.assign({},DEF),edit=null,upPh='';
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -233,7 +233,7 @@ const A={
 function route(){const v=location.hash.slice(1),id=['admin','publico','aux'].includes(v)?v:'home';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+id));return id}
 function render(){if(route()==='admin'&&!RM)newRoom(true);const v=route();document.documentElement.style.setProperty('--ac',S.ac||'#f6bd4a');
   document.title=v==='home'||v==='admin'?'Graduación · Desfile al podio':S.title;
-  if(v==='admin')rAdmin();if(v==='publico')rPub();if(v==='aux')rAux()}
+  if(v==='admin')rAdmin();if(v==='publico')rPub();if(v==='aux')rAux();badge()}
 const hdr=()=>`<div class="hd">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<div>${S.inst?`<b>${esc(S.inst)}</b>`:''}<span>${esc(S.title)}</span>${S.career||S.detail?`<span>${esc([S.career,S.detail].filter(Boolean).join(' · '))}</span>`:''}</div></div>`;
 
 /* pantalla pública */
@@ -274,7 +274,7 @@ function initAdmin(){
     formReset();save();$('#fName').focus()};
   $('#fCancel').onclick=formReset;
   $('#phUp').onclick=()=>$('#phF').click();
-  $('#phF').onchange=async e=>{try{upPh=await shrink(e.target.files[0],600);$('#fPh').value='';$('#phOk').textContent='Foto cargada (solo se ve en este equipo; para otros equipos usa enlace)'}catch(_){toast('No se pudo leer la imagen (usa JPG o PNG)')}e.target.value=''};
+  $('#phF').onchange=async e=>{try{upPh=await shrink(e.target.files[0],420);$('#fPh').value='';$('#phOk').textContent='Foto cargada (se envía a las otras pantallas de la sala)'}catch(_){toast('No se pudo leer la imagen (usa JPG o PNG)')}e.target.value=''};
   $('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.closest('li').dataset.id,a=b.dataset.a;
     if(a==='call')A.call(id);else if(a==='late')A.late(id);else if(a==='here')A.here(id);else if(a==='up')A.move(id,-1);else if(a==='dn')A.move(id,1);
     else if(a==='del'){if(confirm('¿Quitar de la lista?')){S.gs=S.gs.filter(g=>g.id!==id);if(S.cur===id)S.cur=null;save()}}
@@ -287,7 +287,7 @@ function initAdmin(){
   $$('[data-m]').forEach(b=>b.onclick=()=>{S.media=b.dataset.m;save()});
   $$('[data-c]').forEach(i=>i.onchange=()=>{S[i.dataset.c]=i.value.trim?i.value.trim():i.value;save()});
   $('#lgUp').onclick=()=>$('#lgF').click();
-  $('#lgF').onchange=async e=>{try{S.logo=await shrink(e.target.files[0],500);save();toast('Logo guardado (solo en este equipo; para otros usa enlace)')}catch(_){toast('No se pudo leer la imagen')}e.target.value=''};
+  $('#lgF').onchange=async e=>{try{S.logo=await shrink(e.target.files[0],300);save();toast('Logo guardado')}catch(_){toast('No se pudo leer la imagen')}e.target.value=''};
   $('#lgOff').onclick=()=>{S.logo='';save()};
   $('#oPub').onclick=()=>window.open(base()+'#publico','gr_pub');$('#oAux').onclick=()=>window.open(base()+'#aux','gr_aux');
   $$('[data-cp]').forEach(b=>b.onclick=async()=>{const i=$('#'+b.dataset.cp);try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}toast('Enlace copiado')});
@@ -304,17 +304,21 @@ let RM=(()=>{try{const q=new URLSearchParams(location.search).get('sala');if(q){
 const base=()=>location.href.split(/[?#]/)[0]+(RM?'?sala='+RM:'');
 function newRoom(quiet){RM=Math.random().toString(36).slice(2,8);try{localStorage.setItem('gr_room',RM)}catch(e){}netRestart();if(!quiet){badge();toast('Sala nueva: reenvía los enlaces')}}
 function snap(){const o=Object.assign({},S);o.gs=S.gs.map(g=>Object.assign({},g,{ph:/^data:/.test(g.ph)?'':g.ph}));o.logo=/^data:/.test(S.logo)?'':S.logo;return o}
-function pub(){if(!NET.ok||route()!=='admin')return;try{NET.c.publish(NET.T,JSON.stringify(snap()),{retain:true,qos:0})}catch(e){}}
+const SENT={},IMG={};
+function pubImg(k,v){v=v||'';const d=/^data:/.test(v);if(!d){if(SENT[k]){SENT[k]='';try{NET.c.publish(NET.R+'/'+k,'',{retain:true,qos:0})}catch(e){}}return}
+  const sig=v.length+v.slice(-40);if(SENT[k]===sig)return;SENT[k]=sig;try{NET.c.publish(NET.R+'/'+k,v,{retain:true,qos:0})}catch(e){}}
+function pub(){if(!NET.ok||route()!=='admin')return;try{NET.c.publish(NET.T,JSON.stringify(snap()),{retain:true,qos:0});S.gs.forEach(g=>pubImg('ph/'+g.id,g.ph));pubImg('logo',S.logo)}catch(e){}}
 function adopt(m){if(route()==='admin'&&!(m.ts>S.ts))return;const loc={};S.gs.forEach(g=>loc[g.id]=g.ph);const lg=S.logo;
-  S=Object.assign({},DEF,m);S.gs.forEach(g=>{if(!g.ph&&/^data:/.test(loc[g.id]||''))g.ph=loc[g.id]});if(!S.logo&&/^data:/.test(lg))S.logo=lg;render()}
-function netStart(){if(!RM||typeof mqtt==='undefined'){badge();return}NET.T='graduacion/v1/'+RM+'/state';
+  S=Object.assign({},DEF,m);S.gs.forEach(g=>{if(!g.ph&&/^data:/.test(loc[g.id]||''))g.ph=loc[g.id]});if(!S.logo&&/^data:/.test(lg))S.logo=lg;S.gs.forEach(g=>{if(!g.ph&&IMG['ph/'+g.id])g.ph=IMG['ph/'+g.id]});if(!S.logo&&IMG.logo)S.logo=IMG.logo;render()}
+function adoptImg(k,v){if(!v){delete IMG[k];return}IMG[k]=v;if(k==='logo'){if(!S.logo)S.logo=v}else{const g=G(+k.slice(3));if(g&&!g.ph)g.ph=v}render()}
+function netStart(){if(!RM||typeof mqtt==='undefined'){badge();return}NET.R='graduacion/v1/'+RM;NET.T=NET.R+'/state';
   const c=mqtt.connect(BR[NET.i%2],{clientId:'gr_'+Math.random().toString(16).slice(2,10),reconnectPeriod:3000,connectTimeout:8000});NET.c=c;
-  c.on('connect',()=>{NET.ok=true;NET.f=0;c.subscribe(NET.T);badge();setTimeout(pub,1200)});
-  c.on('message',(t,m)=>{try{adopt(JSON.parse(m.toString()))}catch(e){}});
+  c.on('connect',()=>{NET.ok=true;NET.f=0;c.subscribe(NET.R+'/#');badge();setTimeout(pub,1200)});
+  c.on('message',(t,m)=>{try{const k=t.slice(NET.R.length+1);if(k==='state')adopt(JSON.parse(m.toString()));else adoptImg(k,m.toString())}catch(e){}});
   c.on('close',()=>{NET.ok=false;badge()});
   c.on('error',()=>{if(c!==NET.c)return;if(++NET.f>=2){NET.f=0;NET.i++;try{c.end(true)}catch(e){}netStart()}})}
-function netRestart(){if(NET.c){const c=NET.c;NET.c=null;NET.ok=false;try{c.end(true)}catch(e){}}netStart()}
-function badge(){const el=$('#net');if(!el)return;el.textContent=typeof mqtt==='undefined'?'⚪ Sin librería de red: solo funciona en este navegador.':NET.ok?'🟢 En línea · sala '+RM:'🟡 Conectando…';$('#lkP').value=base()+'#publico';$('#lkA').value=base()+'#aux'}
+function netRestart(){for(const k in SENT)delete SENT[k];if(NET.c){const c=NET.c;NET.c=null;NET.ok=false;try{c.end(true)}catch(e){}}netStart()}
+function badge(){const sy=$('#sync');sy.style.display=['publico','aux'].includes(route())?'block':'none';sy.textContent=!RM?'⚪ Sin sala: abre el enlace copiado desde el admin':typeof mqtt==='undefined'?'⚪ Sin conexión de red':NET.ok?'🟢 Sala '+RM:'🟡 Conectando…';const el=$('#net');if(!el)return;el.textContent=typeof mqtt==='undefined'?'⚪ Sin librería de red: solo funciona en este navegador.':NET.ok?'🟢 En línea · sala '+RM:'🟡 Conectando…';$('#lkP').value=base()+'#publico';$('#lkA').value=base()+'#aux'}
 addEventListener('load',netStart);setInterval(()=>{if(route()==='admin')pub()},4000);
 addEventListener('storage',e=>{if(e.key===KEY&&route()!=='admin'){try{S=Object.assign({},DEF,JSON.parse(e.newValue));render()}catch(_){}}});
 
