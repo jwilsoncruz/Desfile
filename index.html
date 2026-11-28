@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graduación · Desfile al podio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Cinzel:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f24;--bg2:#121a38;--ac:#f6bd4a;--ink:#f4f1ea;--mut:#9aa6c7;--line:rgba(255,255,255,.14);--red:#d63a52;--ok:#2fd1a1;--disp:"Bowlby One","Arial Black",sans-serif;--body:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--body)}
+button,input,textarea{font:inherit;color:inherit}
+.view{display:none;min-height:100%}.view.on{display:block}
+#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:var(--mut);opacity:.75;z-index:99}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#v-home.on{display:grid;place-items:center;text-align:center;padding:30px;background:radial-gradient(ellipse at 50% -10%,#2a3a8a,transparent 60%),var(--bg)}
+#v-home h1{font:400 clamp(36px,7vw,84px)/1 var(--disp);color:var(--ac)}
+#v-home p{color:var(--mut);margin:14px 0 30px}
+.choose{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.choose a{width:250px;padding:22px 16px;border:2px solid var(--ac);border-radius:10px;color:var(--ink);text-decoration:none;transition:.15s}
+.choose a:hover{background:var(--ac);color:var(--bg);transform:translateY(-3px)}
+.choose b{display:block;font:400 22px var(--disp);margin-bottom:4px}
+/* admin */
+#v-admin{background:var(--bg2)}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--bg);border-bottom:2px solid var(--ac);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top h2{font:400 22px var(--disp);color:var(--ac)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:18px;padding:18px;max-width:1500px;margin:auto}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+.card h3{font:400 17px var(--disp);color:var(--ac);margin-bottom:10px}
+.btn{border:0;border-radius:6px;padding:9px 13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.12)}
+.btn:hover{background:rgba(255,255,255,.24)}
+.btn.gold{background:var(--ac);color:var(--bg)}.btn.red{background:var(--red)}.btn.on{outline:2px solid var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=url],textarea{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input[type=color]{width:48px;height:34px;border:0;background:none}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin:9px 0 3px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+details summary{cursor:pointer;font-weight:700;color:var(--ac)}details ol{margin:8px 0 0 20px;font-size:14px;color:var(--mut)}
+#list{list-style:none;padding:0;display:grid;gap:6px}
+.g{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:grab}
+.g.cur{border-color:var(--ac);background:rgba(246,189,74,.1)}.g.done{opacity:.4}.g.late{border-style:dashed;border-color:var(--red)}
+.g small{color:var(--mut)}
+.th,.sm{width:52px;height:52px;border-radius:8px;object-fit:cover;display:grid;place-items:center}
+.nop{background:linear-gradient(135deg,#3a4ca8,#7a2a7a);font:400 22px var(--disp)}
+.acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.acts button{border:0;border-radius:5px;padding:6px 8px;cursor:pointer;background:rgba(255,255,255,.12)}
+.tag{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--red);font-weight:700;margin-left:6px}.tag.ok{background:var(--ok);color:var(--bg)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ac);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99}#toast.on{opacity:1}
+/* pantalla pública 3D */
+#v-publico,#v-aux{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#243580 0,#0a0f24 70%)}
+.hd{position:absolute;top:2.2vh;left:3vw;display:flex;gap:1.4vw;align-items:center;z-index:5}
+.hd img{max-height:11vh;max-width:14vw;object-fit:contain}
+.hd b{display:block;font:400 clamp(18px,2.4vw,40px)/1.05 var(--disp);color:var(--ac)}
+.hd span{display:block;font-size:clamp(12px,1.3vw,22px);color:var(--ink);opacity:.85}
+.main{position:absolute;inset:15vh 4vw 13vh;display:grid;grid-template-columns:auto 1fr;gap:5vw;align-items:center}
+.scene{position:relative;perspective:1400px;height:100%;aspect-ratio:3/4.2;max-height:100%}
+.big{width:100%;height:88%;border-radius:16px;object-fit:cover;box-shadow:0 0 0 .5vw var(--ac),0 4vh 7vh rgba(0,0,0,.7);animation:flip 1.1s cubic-bezier(.2,.8,.2,1),fl 6s 1.1s ease-in-out infinite alternate;display:grid;place-items:center;font:400 12vw var(--disp)}
+@keyframes flip{from{transform:rotateY(-90deg) translateZ(-300px);opacity:0}}
+@keyframes fl{from{transform:rotateY(-9deg)}to{transform:rotateY(9deg) rotateX(3deg) translateY(-1vh)}}
+.podium{position:absolute;left:-12%;right:-12%;bottom:0;height:16%;background:linear-gradient(var(--ac),#5a3d00);transform:perspective(600px) rotateX(55deg);border-radius:12px;box-shadow:0 0 6vw var(--ac);z-index:-1}
+.info{animation:in .9s .25s both}@keyframes in{from{transform:translateX(6vw) rotateY(25deg);opacity:0}}
+.kick{display:inline-block;background:var(--red);padding:.4vw 1.4vw;border-radius:99px;font-weight:700;font-size:clamp(14px,1.7vw,28px);margin-bottom:1.6vw}
+.info h1{font:400 clamp(40px,7vw,120px)/.98 var(--disp);overflow-wrap:anywhere;text-shadow:0 .06em 0 var(--red)}
+.lbl{margin:2.2vw 0 .8vw;color:var(--ac);font-weight:700;font-size:clamp(14px,1.7vw,28px)}
+.chips{display:flex;flex-wrap:wrap;gap:.8vw}
+.chips span{background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:12px;padding:.6vw 1.3vw;font-size:clamp(14px,1.9vw,32px)}
+.chips b{display:block;font-weight:700}.chips span{opacity:.95}.chips span b+*{color:var(--ac);font-size:.7em}
+.q{position:absolute;left:4vw;right:4vw;bottom:2vh;display:flex;gap:1.4vw;align-items:center;perspective:900px}
+.q em{font:400 clamp(13px,1.4vw,22px) var(--disp);color:var(--ac);font-style:normal}
+.q div{display:flex;gap:.8vw;align-items:center;background:rgba(255,255,255,.08);border-radius:10px;padding:.5vw 1.2vw .5vw .5vw;transform:rotateY(-14deg);font-size:clamp(13px,1.5vw,24px)}
+.q .sm{width:3.6vw;height:3.6vw;min-width:34px;min-height:34px;font-size:1.6vw}
+.mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;background:#000}
+.third{position:absolute;left:0;bottom:9vh;display:flex;gap:1.6vw;align-items:center;padding:1.2vw 4vw 1.2vw 3vw;background:linear-gradient(90deg,rgba(10,15,36,.96),rgba(10,15,36,.82));border-left:.8vw solid var(--ac);border-radius:0 14px 14px 0;animation:in .8s both;z-index:4;max-width:80vw}
+.third .big{width:9vw;height:9vw;animation:none;box-shadow:0 0 0 .25vw var(--ac);font-size:4vw;border-radius:10px}
+.third h1{font:400 clamp(24px,3.6vw,64px)/1 var(--disp)}.third p{font-size:clamp(13px,1.6vw,26px);opacity:.9;margin-top:.4vw}.third small{color:var(--ac);font-size:clamp(12px,1.2vw,20px)}
+.mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6vw}
+.mid h1{font:400 clamp(36px,7vw,110px)/1.05 var(--disp);color:var(--ac)}.mid p{font-size:clamp(16px,2.4vw,40px);margin-top:1vw}
+/* auxiliar */
+.ax{position:absolute;inset:15vh 4vw 3vh;display:grid;grid-template-rows:auto 1fr;gap:1.4vw}
+.now{background:var(--ac);color:var(--bg);border-radius:14px;padding:1vw 2vw;display:flex;gap:2vw;align-items:center;font:400 clamp(22px,3.6vw,60px) var(--disp)}
+.now small{display:block;font:700 clamp(12px,1.4vw,22px) var(--body)}
+.al{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:1vw;align-content:start;overflow:hidden}
+.al div{display:grid;grid-template-columns:auto 1fr;gap:1vw;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:.7vw;font-size:clamp(14px,1.6vw,26px)}
+.al div:nth-child(-n+3){outline:2px solid var(--ac)}.al small{color:var(--mut);display:block}
+.al .sm{width:5vw;height:5vw;min-width:44px;min-height:44px}
+.al h4{grid-column:1/-1;font:400 clamp(13px,1.4vw,22px) var(--disp);color:var(--ac)}
+@media(max-width:800px){.main{grid-template-columns:1fr;inset:14vh 4vw 12vh;overflow:auto}.scene{height:40vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== PREMIUM v1.1 ===== */
+:root{--gl:linear-gradient(135deg,color-mix(in srgb,var(--ac) 55%,#fff) 0,var(--ac) 45%,color-mix(in srgb,var(--ac) 50%,#000) 100%);--glow:color-mix(in srgb,var(--ac) 40%,transparent);--disp:"Playfair Display",Georgia,serif;--cap:"Cinzel",Georgia,serif}
+body{background:#05070f}
+.gt,.top h2,.hd b,#v-home h1,.mid h1{background:var(--gl);-webkit-background-clip:text;background-clip:text;color:transparent}
+.info h1,.third h1,.mid h1,#v-home h1,.now{font-weight:800}
+#v-home.on{background:radial-gradient(ellipse 70% 50% at 50% -5%,#1d2c70,transparent 65%),radial-gradient(ellipse 50% 40% at 50% 110%,var(--glow),transparent),#05070f}
+#v-home h1{text-shadow:none;filter:drop-shadow(0 .04em .1em rgba(0,0,0,.6));letter-spacing:-.01em}
+.choose a{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.choose a:hover{background:var(--gl);color:#10131f;border-color:transparent;box-shadow:0 14px 50px var(--glow)}
+.choose b{font-family:var(--cap);letter-spacing:.08em;font-weight:700;font-size:19px}
+#v-admin{background:radial-gradient(ellipse at 15% -10%,#17224f,transparent 55%),#070b18}
+.top{background:rgba(5,7,15,.86);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 1px 0 var(--glow)}
+.top h2{font-family:var(--cap);letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-size:18px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.card h3{font-family:var(--cap);letter-spacing:.16em;text-transform:uppercase;font-size:12.5px;font-weight:700}
+.btn{border-radius:8px;border:1px solid rgba(255,255,255,.1)}
+.btn.gold{background:var(--gl);color:#10131f;border:0;box-shadow:0 4px 18px var(--glow)}
+input[type=text],input[type=url],textarea{border-radius:8px;background:rgba(255,255,255,.05)}
+input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px var(--glow)}
+.g{border-radius:12px}.g.cur{border-color:var(--ac);box-shadow:0 0 22px var(--glow)}
+.th,.sm{box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.nop{background:linear-gradient(135deg,#25357e,#5a2a74);font-family:var(--disp);font-weight:800}
+#ver{font-family:var(--cap);letter-spacing:.12em;color:var(--ac);opacity:.6}
+#v-publico,#v-aux{background:radial-gradient(ellipse 80% 55% at 50% -10%,#1b2a66,transparent 62%),radial-gradient(ellipse 60% 45% at 85% 112%,var(--glow),transparent 65%),#05070f}
+#v-publico::before,#v-aux::before{content:"";position:absolute;inset:-25% -10% 0;pointer-events:none;transform-origin:50% 0;background:conic-gradient(from 180deg at 30% 0,transparent 168deg,rgba(255,255,255,.07) 177deg,transparent 188deg),conic-gradient(from 180deg at 70% 0,transparent 170deg,color-mix(in srgb,var(--ac) 14%,transparent) 180deg,transparent 190deg);animation:sweep 14s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+#v-publico::after,#v-aux::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,rgba(255,255,255,.6),transparent),radial-gradient(1.6px 1.6px at 90px 120px,var(--ac),transparent),radial-gradient(2px 2px at 160px 60px,rgba(255,255,255,.35),transparent),radial-gradient(1.4px 1.4px at 130px 170px,var(--ac),transparent);background-size:200px 200px;animation:dr 40s linear infinite}
+@keyframes dr{to{background-position:0 -400px}}
+.hd,.main,.q,.third,.mid,.ax{z-index:2}
+.hd{padding:1.1vh 2vw 1.1vh 1.2vw;background:rgba(255,255,255,.05);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:14px}
+.hd b{font-family:var(--cap);letter-spacing:.14em;text-transform:uppercase;font-weight:700;font-size:clamp(14px,1.8vw,30px)}
+.hd span{font-family:var(--disp);font-style:italic;font-size:clamp(12px,1.3vw,22px)}
+.big{border-radius:14px;box-shadow:0 0 0 .3vw color-mix(in srgb,var(--ac) 80%,#fff),0 0 0 .85vw rgba(5,7,15,.92),0 0 0 .95vw color-mix(in srgb,var(--ac) 55%,transparent),0 5vh 8vh rgba(0,0,0,.75),0 0 9vw var(--glow)}
+.podium{height:18%;background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 45%),var(--gl);box-shadow:0 0 8vw var(--glow),0 2vh 0 color-mix(in srgb,var(--ac) 40%,#000)}
+.scene::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-7%;height:22%;background:radial-gradient(ellipse,var(--glow),transparent 70%);filter:blur(10px);z-index:-2}
+.kick{background:none;border:1px solid color-mix(in srgb,var(--ac) 70%,transparent);color:var(--ac);font-family:var(--cap);letter-spacing:.28em;text-transform:uppercase;padding:.55vw 1.7vw;border-radius:3px;font-weight:500}
+.info h1{background:linear-gradient(180deg,#fff 15%,color-mix(in srgb,var(--ac) 55%,#fff) 60%,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .05em .08em rgba(0,0,0,.65));letter-spacing:-.01em}
+.lbl{font-family:var(--cap);letter-spacing:.3em;text-transform:uppercase;font-weight:500}
+.chips span{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03));backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-left:.25vw solid var(--ac);border-radius:10px}
+.chips b{font-family:var(--disp);font-weight:600}
+.chips span b+i{font-family:var(--cap);letter-spacing:.18em;text-transform:uppercase;color:var(--ac);font-size:.6em}
+.q em{font-family:var(--cap);letter-spacing:.3em;text-transform:uppercase;font-weight:500}
+.q div{background:rgba(255,255,255,.07);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:999px}
+.q .sm{border-radius:50%}
+.third{background:linear-gradient(90deg,rgba(5,7,15,.95),rgba(5,7,15,.7));backdrop-filter:blur(14px);border:0;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 10px 50px rgba(0,0,0,.6)}
+.third::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.6vw;background:var(--gl)}
+.third h1{font-weight:800}.third small{font-family:var(--cap);letter-spacing:.18em;text-transform:uppercase}
+.now{background:var(--gl);box-shadow:0 0 5vw var(--glow);color:#10131f}
+.now small{font-family:var(--cap);letter-spacing:.18em;text-transform:uppercase}
+.al div{background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);outline:0!important;border-radius:14px}
+.al .hl{border-color:var(--ac);box-shadow:0 0 2vw var(--glow)}
+.al h4{background:none!important;border:0!important;box-shadow:none!important;font-family:var(--cap);letter-spacing:.28em;text-transform:uppercase;font-weight:500;backdrop-filter:none}
+</style>
+</head>
+<body>
+<div id="ver"></div><div id="toast"></div>
+
+<div class="view" id="v-home"><div>
+  <h1>🎓 Desfile de<br>Graduación</h1>
+  <p>Orden de ingreso, acompañantes, podio en 3D y pantallas para todos.</p>
+  <div class="choose">
+    <a href="#admin"><b>Modo Admin</b>Dirige el desfile</a>
+    <a href="#publico"><b>Pantalla pública</b>Proyector o TV</a>
+    <a href="#aux"><b>Pantalla auxiliar</b>Para los graduados que esperan</a>
+  </div>
+</div></div>
+
+<div class="view" id="v-admin">
+  <div class="top"><h2>🎓 Control del desfile</h2>
+    <div class="row"><button class="btn gold" id="oPub">Abrir pantalla pública</button><button class="btn" id="oAux">Abrir auxiliar</button><button class="btn" id="exp">Exportar</button><button class="btn" id="imp">Importar</button><button class="btn red" id="rst">Reiniciar</button><input type="file" id="impF" accept="application/json" hidden></div></div>
+  <div class="wrap"><div>
+    <div class="card"><details id="guide" open><summary>📘 Guía de inicio rápido</summary><ol>
+      <li>En “Ceremonia” escribe el nombre del evento, la institución, carrera y sube el logo.</li>
+      <li>En “Agregar graduado” pon nombre, foto (enlace o subir) y acompañantes, uno por línea: <i>María Pérez - Mamá</i>.</li>
+      <li>Arrastra las filas para cambiar el orden. ▶ llama al graduado al podio.</li>
+      <li>⏭ Siguiente marca al actual como listo y llama al que sigue.</li>
+      <li>Si alguien no llega: botón <b>⏳ Atrasado</b> lo manda al final; cuando llegue pulsa <b>✅ Llegó</b> y pasa de siguiente.</li>
+      <li>Abre la pantalla pública (proyector, tecla F o doble clic = pantalla completa) y la auxiliar en otros equipos con los enlaces de abajo.</li>
+    </ol></details></div>
+    <div class="card"><h3>Ahora en el podio</h3>
+      <div id="now" class="row" style="margin-bottom:10px"></div>
+      <div class="row"><button class="btn gold" id="nx">⏭ Siguiente</button><button class="btn" id="lt">⏳ Atrasado</button></div>
+      <label>Lo que muestra la pantalla pública</label>
+      <div class="row"><button class="btn" data-m="foto">📸 Foto 3D</button><button class="btn" data-m="video">🎬 Video</button><button class="btn" data-m="cam">📹 Cámara web</button></div>
+      <label>Video (YouTube o enlace .mp4)</label><input type="url" data-c="video" placeholder="https://…">
+      <p class="hint">En video y cámara, la pantalla muestra la foto y el nombre en un tercio inferior. La cámara se activa en el equipo de la pantalla pública.</p></div>
+    <div class="card"><h3>Lista de graduados <span id="cnt" class="hint"></span></h3><ul id="list"></ul></div>
+  </div><div>
+    <div class="card" id="cfg"><h3>Ceremonia (reutilizable)</h3>
+      <label>Título del evento</label><input type="text" data-c="title">
+      <label>Colegio / Unidad educativa / Instituto / Universidad</label><input type="text" data-c="inst">
+      <label>Carrera / curso / promoción</label><input type="text" data-c="career">
+      <label>Detalles (fecha, lugar…)</label><input type="text" data-c="detail">
+      <label>Logo (enlace)</label><input type="url" data-c="logo" placeholder="https://…/logo.png">
+      <div class="row" style="margin-top:8px"><button class="btn" id="lgUp">Subir logo</button><button class="btn" id="lgOff">Quitar</button><input type="file" id="lgF" accept="image/*" hidden><label style="margin:0">Color</label><input type="color" data-c="ac"></div></div>
+    <div class="card"><h3 id="fh">Agregar graduado</h3>
+      <label>Nombre del graduado(a)</label><input type="text" id="fName">
+      <label>Foto (enlace)</label><input type="url" id="fPh" placeholder="https://…">
+      <div class="row" style="margin-top:6px"><button class="btn" id="phUp">📷 Cargar imagen</button><span class="hint" id="phOk"></span><input type="file" id="phF" accept="image/*" hidden></div>
+      <label>Acompañantes (uno por línea: Nombre - Relación)</label><textarea id="fCp" placeholder="María Pérez - Mamá&#10;Juan Gómez - Papá&#10;Rosa Gómez - Tía"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="fSave">Agregar</button><button class="btn" id="fCancel" hidden>Cancelar</button></div></div>
+    <div class="card"><h3>Enlaces y sincronización</h3>
+      <label>Pantalla pública</label><div class="row"><input type="text" id="lkP" readonly style="flex:1"><button class="btn" data-cp="lkP">Copiar</button></div>
+      <label>Pantalla auxiliar</label><div class="row"><input type="text" id="lkA" readonly style="flex:1"><button class="btn" data-cp="lkA">Copiar</button></div>
+      <p class="hint" id="net"></p><button class="btn" id="newRoom" style="margin-top:8px">Nueva sala</button></div>
+  </div></div>
+</div>
+
+<div class="view" id="v-publico"></div>
+<div class="view" id="v-aux"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='1.1',KEY='grad_v1';
+const DEF={title:'Ceremonia de Graduación',inst:'',career:'',detail:'',logo:'',ac:'#f6bd4a',gs:[],cur:null,media:'foto',video:'',ts:0};
+let S=Object.assign({},DEF),edit=null,upPh='';
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+$('#ver').textContent='Graduación v'+VER;
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Almacenamiento lleno: usa enlaces en vez de fotos cargadas')}pub();render()}
+const G=id=>S.gs.find(g=>g.id===id),cur=()=>G(S.cur);
+const parseCp=t=>t.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.lastIndexOf(' - ');return i>0?{n:s.slice(0,i).trim(),r:s.slice(i+3).trim()}:{n:s,r:''}});
+const cpStr=cp=>cp.map(p=>p.n+(p.r?' - '+p.r:'')).join('\n');
+const cpTxt=g=>g.cp.map(p=>p.n+(p.r?' ('+p.r+')':'')).join(' · ');
+const ph=(g,c)=>g.ph?`<img class="${c}" src="${esc(g.ph)}" alt="">`:`<div class="${c} nop">${esc(((g.n||'?').trim()[0]||'?').toUpperCase())}</div>`;
+const upcoming=()=>S.gs.filter(g=>!g.st&&g.id!==S.cur);
+
+/* acciones */
+const A={
+  call(id){const g=G(id);if(!g)return;if(g.st==='late')g.st='';S.cur=id;save()},
+  next(){const c=cur();if(c)c.st='done';const n=S.gs.find(g=>!g.st&&g.id!==S.cur);S.cur=n?n.id:null;save()},
+  late(id){const i=S.gs.findIndex(g=>g.id===id);if(i<0)return;const g=S.gs.splice(i,1)[0];g.st='late';S.gs.push(g);if(S.cur===id){const n=S.gs.find(x=>!x.st);S.cur=n?n.id:null}save()},
+  here(id){const i=S.gs.findIndex(g=>g.id===id);if(i<0)return;const g=S.gs.splice(i,1)[0];g.st='';const c=S.gs.findIndex(x=>x.id===S.cur);S.gs.splice(c+1,0,g);save();toast(g.n+' ya llegó: pasa de siguiente')},
+  move(id,d){const i=S.gs.findIndex(g=>g.id===id),j=i+d;if(j<0||j>=S.gs.length)return;[S.gs[i],S.gs[j]]=[S.gs[j],S.gs[i]];save()},
+  drop(a,b){const i=S.gs.findIndex(g=>g.id===a),j=S.gs.findIndex(g=>g.id===b);if(i<0||j<0||i===j)return;const g=S.gs.splice(i,1)[0];S.gs.splice(j,0,g);save()}
+};
+
+/* rutas y render */
+function route(){const v=location.hash.slice(1),id=['admin','publico','aux'].includes(v)?v:'home';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+id));return id}
+function render(){if(route()==='admin'&&!RM)newRoom(true);const v=route();document.documentElement.style.setProperty('--ac',S.ac||'#f6bd4a');
+  document.title=v==='home'||v==='admin'?'Graduación · Desfile al podio':S.title;
+  if(v==='admin')rAdmin();if(v==='publico')rPub();if(v==='aux')rAux()}
+const hdr=()=>`<div class="hd">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<div>${S.inst?`<b>${esc(S.inst)}</b>`:''}<span>${esc(S.title)}</span>${S.career||S.detail?`<span>${esc([S.career,S.detail].filter(Boolean).join(' · '))}</span>`:''}</div></div>`;
+
+/* pantalla pública */
+let pk='',camS=null;
+function camStop(){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}}
+function mediaHTML(){if(S.media==='cam')return '<video class="mv" id="cam" autoplay muted playsinline></video>';
+  const u=(S.video||'').trim(),y=u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+  if(y)return `<iframe class="mv" src="https://www.youtube.com/embed/${y[1]}?autoplay=1&mute=1&controls=0&rel=0" allow="autoplay;encrypted-media"></iframe>`;
+  return u?`<video class="mv" src="${esc(u)}" autoplay muted loop playsinline></video>`:''}
+function rPub(){const c=cur(),up=upcoming().slice(0,3),k=JSON.stringify([S.title,S.inst,S.career,S.detail,S.logo,S.media,S.video,c,up,S.gs.indexOf(c),S.gs.length&&S.gs.every(g=>g.st==='done')]);
+  if(k===pk)return;pk=k;camStop();let h=hdr();
+  if(!c){const fin=S.gs.length&&S.gs.every(g=>g.st==='done');h+=`<div class="mid"><div><h1>${fin?'¡Felicitaciones, graduados!':esc(S.title)}</h1><p>${fin?esc(S.inst):'Muy pronto comenzamos el desfile'}</p></div></div>`}
+  else if(S.media==='foto'){h+=`<div class="main"><div class="scene">${ph(c,'big')}<div class="podium"></div></div><div class="info"><div class="kick">Desfila al podio · ${S.gs.indexOf(c)+1} de ${S.gs.length}</div><h1>${esc(c.n)}</h1>${c.cp.length?`<div class="lbl">Lo acompañan</div><div class="chips">${c.cp.map(p=>`<span><b>${esc(p.n)}</b>${p.r?`<i style="font-style:normal">${esc(p.r)}</i>`:''}</span>`).join('')}</div>`:''}</div></div>
+    <div class="q">${up.length?'<em>Después</em>':''}${up.map(g=>`<div>${ph(g,'sm')}<span>${esc(g.n)}</span></div>`).join('')}</div>`}
+  else{h=mediaHTML()+h+`<div class="third">${ph(c,'big')}<div><h1>${esc(c.n)}</h1>${c.cp.length?`<p>${esc(cpTxt(c))}</p>`:''}${up.length?`<small>Después: ${esc(up[0].n)}</small>`:''}</div></div>`}
+  $('#v-publico').innerHTML=h;
+  if(c&&S.media==='cam'&&navigator.mediaDevices)navigator.mediaDevices.getUserMedia({video:true}).then(s=>{camS=s;const v=$('#cam');if(v)v.srcObject=s}).catch(()=>toast('No se pudo abrir la cámara'))}
+
+/* pantalla auxiliar (para graduados que esperan) */
+function rAux(){const c=cur(),up=upcoming(),late=S.gs.filter(g=>g.st==='late'),done=S.gs.filter(g=>g.st==='done').length;
+  const row=(g,h)=>`<div class="${h?'hl':''}">${ph(g,'sm')}<span><b>${esc(g.n)}</b><small>${esc(cpTxt(g))}</small></span></div>`;
+  $('#v-aux').innerHTML=hdr()+`<div class="ax"><div class="now"><div><small>Ahora en el podio · ${done} de ${S.gs.length} han pasado</small>${c?esc(c.n):'—'}</div></div><div class="al">${up.length?`<h4>Siguen en orden</h4>`+up.map((g,i)=>row(g,i<3)).join(''):''}${late.length?`<h4>Esperando llegada</h4>`+late.map(g=>row(g)).join(''):''}</div></div>`}
+
+/* admin */
+function rAdmin(){
+  if(!$('#cfg').contains(document.activeElement))$$('[data-c]').forEach(i=>{const v=S[i.dataset.c]||'';i.value=/^data:/.test(v)?'':v});
+  const c=cur();$('#now').innerHTML=c?`${ph(c,'th')}<div><b style="font-size:20px">${esc(c.n)}</b><br><small class="hint">${esc(cpTxt(c))||'Sin acompañantes'}</small></div>`:'<span class="hint">Nadie en el podio. Pulsa ▶ en un graduado.</span>';
+  $$('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.media));
+  const n=S.gs.length;$('#cnt').textContent=`· ${S.gs.filter(g=>g.st==='done').length}/${n} listos`;
+  $('#list').innerHTML=S.gs.map((g,i)=>`<li class="g ${g.id===S.cur?'cur':''} ${g.st||''}" draggable="true" data-id="${g.id}">${ph(g,'th')}<div><b>${i+1}. ${esc(g.n)}</b>${g.st==='late'?'<span class="tag">Atrasado</span>':g.st==='done'?'<span class="tag ok">Listo</span>':''}<br><small>${esc(cpTxt(g))||'Sin acompañantes'}</small></div><div class="acts"><button data-a="call" title="Llamar al podio">▶</button>${g.st==='late'?'<button data-a="here" title="Ya llegó">✅ Llegó</button>':'<button data-a="late" title="Enviar al final">⏳</button>'}<button data-a="up">↑</button><button data-a="dn">↓</button><button data-a="ed">✎</button><button data-a="del">✕</button></div></li>`).join('')||'<p class="hint">Aún no hay graduados.</p>';
+  badge()}
+function formReset(){edit=null;upPh='';['fName','fPh','fCp'].forEach(i=>$('#'+i).value='');$('#phOk').textContent='';$('#fh').textContent='Agregar graduado';$('#fSave').textContent='Agregar';$('#fCancel').hidden=true}
+function shrink(f,MX){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onload=()=>{const r=Math.min(1,MX/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(/png/.test(f.type)?'image/png':'image/jpeg',.72))};im.onerror=()=>no();im.src=fr.result};fr.readAsDataURL(f)})}
+function initAdmin(){
+  $('#fSave').onclick=()=>{const n=$('#fName').value.trim();if(!n)return toast('Escribe el nombre');
+    const o={n,ph:$('#fPh').value.trim()||upPh,cp:parseCp($('#fCp').value)};
+    if(edit&&G(edit))Object.assign(G(edit),o);else S.gs.push(Object.assign({id:Date.now(),st:''},o));
+    formReset();save();$('#fName').focus()};
+  $('#fCancel').onclick=formReset;
+  $('#phUp').onclick=()=>$('#phF').click();
+  $('#phF').onchange=async e=>{try{upPh=await shrink(e.target.files[0],600);$('#fPh').value='';$('#phOk').textContent='Foto cargada (solo se ve en este equipo; para otros equipos usa enlace)'}catch(_){toast('No se pudo leer la imagen (usa JPG o PNG)')}e.target.value=''};
+  $('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.closest('li').dataset.id,a=b.dataset.a;
+    if(a==='call')A.call(id);else if(a==='late')A.late(id);else if(a==='here')A.here(id);else if(a==='up')A.move(id,-1);else if(a==='dn')A.move(id,1);
+    else if(a==='del'){if(confirm('¿Quitar de la lista?')){S.gs=S.gs.filter(g=>g.id!==id);if(S.cur===id)S.cur=null;save()}}
+    else if(a==='ed'){const g=G(id);edit=id;$('#fName').value=g.n;$('#fPh').value=/^data:/.test(g.ph)?'':g.ph;upPh=/^data:/.test(g.ph)?g.ph:'';$('#fCp').value=cpStr(g.cp);$('#fh').textContent='Editar graduado';$('#fSave').textContent='Guardar';$('#fCancel').hidden=false;$('#fName').focus()}};
+  let drag=null;const L=$('#list');
+  L.ondragstart=e=>{const li=e.target.closest('li');if(li)drag=+li.dataset.id};
+  L.ondragover=e=>e.preventDefault();
+  L.ondrop=e=>{e.preventDefault();const li=e.target.closest('li');if(li&&drag)A.drop(drag,+li.dataset.id);drag=null};
+  $('#nx').onclick=A.next;$('#lt').onclick=()=>S.cur?A.late(S.cur):toast('No hay graduado en el podio');
+  $$('[data-m]').forEach(b=>b.onclick=()=>{S.media=b.dataset.m;save()});
+  $$('[data-c]').forEach(i=>i.onchange=()=>{S[i.dataset.c]=i.value.trim?i.value.trim():i.value;save()});
+  $('#lgUp').onclick=()=>$('#lgF').click();
+  $('#lgF').onchange=async e=>{try{S.logo=await shrink(e.target.files[0],500);save();toast('Logo guardado (solo en este equipo; para otros usa enlace)')}catch(_){toast('No se pudo leer la imagen')}e.target.value=''};
+  $('#lgOff').onclick=()=>{S.logo='';save()};
+  $('#oPub').onclick=()=>window.open(base()+'#publico','gr_pub');$('#oAux').onclick=()=>window.open(base()+'#aux','gr_aux');
+  $$('[data-cp]').forEach(b=>b.onclick=async()=>{const i=$('#'+b.dataset.cp);try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}toast('Enlace copiado')});
+  $('#newRoom').onclick=()=>newRoom();
+  $('#rst').onclick=()=>{if(!confirm('¿Reiniciar el desfile? Todos vuelven a pendiente.'))return;S.gs.forEach(g=>g.st='');S.cur=null;save()};
+  $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='graduacion.json';a.click()};
+  $('#imp').onclick=()=>$('#impF').click();
+  $('#impF').onchange=async e=>{try{S=Object.assign({},DEF,JSON.parse(await e.target.files[0].text()));save();toast('Importado')}catch(_){toast('Archivo no válido')}};
+  addEventListener('keydown',e=>{if(route()!=='admin'||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key.toLowerCase()==='n'){e.preventDefault();A.next()}})}
+
+/* red: sincroniza admin, pantallas y auxiliar entre dispositivos (MQTT público) */
+const BR=['wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'],NET={c:null,ok:false,i:0,f:0,T:''};
+let RM=(()=>{try{const q=new URLSearchParams(location.search).get('sala');if(q){const v=q.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);localStorage.setItem('gr_room',v);return v}return localStorage.getItem('gr_room')||''}catch(e){return''}})();
+const base=()=>location.href.split(/[?#]/)[0]+(RM?'?sala='+RM:'');
+function newRoom(quiet){RM=Math.random().toString(36).slice(2,8);try{localStorage.setItem('gr_room',RM)}catch(e){}netRestart();if(!quiet){badge();toast('Sala nueva: reenvía los enlaces')}}
+function snap(){const o=Object.assign({},S);o.gs=S.gs.map(g=>Object.assign({},g,{ph:/^data:/.test(g.ph)?'':g.ph}));o.logo=/^data:/.test(S.logo)?'':S.logo;return o}
+function pub(){if(!NET.ok||route()!=='admin')return;try{NET.c.publish(NET.T,JSON.stringify(snap()),{retain:true,qos:0})}catch(e){}}
+function adopt(m){if(route()==='admin'&&!(m.ts>S.ts))return;const loc={};S.gs.forEach(g=>loc[g.id]=g.ph);const lg=S.logo;
+  S=Object.assign({},DEF,m);S.gs.forEach(g=>{if(!g.ph&&/^data:/.test(loc[g.id]||''))g.ph=loc[g.id]});if(!S.logo&&/^data:/.test(lg))S.logo=lg;render()}
+function netStart(){if(!RM||typeof mqtt==='undefined'){badge();return}NET.T='graduacion/v1/'+RM+'/state';
+  const c=mqtt.connect(BR[NET.i%2],{clientId:'gr_'+Math.random().toString(16).slice(2,10),reconnectPeriod:3000,connectTimeout:8000});NET.c=c;
+  c.on('connect',()=>{NET.ok=true;NET.f=0;c.subscribe(NET.T);badge();setTimeout(pub,1200)});
+  c.on('message',(t,m)=>{try{adopt(JSON.parse(m.toString()))}catch(e){}});
+  c.on('close',()=>{NET.ok=false;badge()});
+  c.on('error',()=>{if(c!==NET.c)return;if(++NET.f>=2){NET.f=0;NET.i++;try{c.end(true)}catch(e){}netStart()}})}
+function netRestart(){if(NET.c){const c=NET.c;NET.c=null;NET.ok=false;try{c.end(true)}catch(e){}}netStart()}
+function badge(){const el=$('#net');if(!el)return;el.textContent=typeof mqtt==='undefined'?'⚪ Sin librería de red: solo funciona en este navegador.':NET.ok?'🟢 En línea · sala '+RM:'🟡 Conectando…';$('#lkP').value=base()+'#publico';$('#lkA').value=base()+'#aux'}
+addEventListener('load',netStart);setInterval(()=>{if(route()==='admin')pub()},4000);
+addEventListener('storage',e=>{if(e.key===KEY&&route()!=='admin'){try{S=Object.assign({},DEF,JSON.parse(e.newValue));render()}catch(_){}}});
+
+addEventListener('hashchange',render);
+addEventListener('keydown',e=>{if(['publico','aux'].includes(route())&&(e.key==='f'||e.key==='F'))document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+addEventListener('dblclick',()=>{if(['publico','aux'].includes(route()))document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+initAdmin();render();
+</script>
+</body>
+</html>
