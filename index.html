@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
 <title>Graduación · Desfile al podio</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" defer></script>
@@ -143,10 +144,56 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
 .al div{background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);outline:0!important;border-radius:14px}
 .al .hl{border-color:var(--ac);box-shadow:0 0 2vw var(--glow)}
 .al h4{background:none!important;border:0!important;box-shadow:none!important;font-family:var(--cap);letter-spacing:.28em;text-transform:uppercase;font-weight:500;backdrop-filter:none}
+
+/* ===== RESPONSIVE v1.3 ===== */
+html{-webkit-text-size-adjust:100%}
+#bar,#mnav{display:none}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:50;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(5,7,15,.95);backdrop-filter:blur(12px);border-top:1px solid var(--glow)}
+#bar div{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .btn{min-height:48px;padding:0 16px}
+#mnav button{flex:1;border:0;background:none;color:var(--ink);font-weight:700;font-size:13px;padding:12px 4px;min-height:44px;cursor:pointer}
+#cLista,#cAdd,#cfg,#cLinks{scroll-margin-top:56px}
+@media(max-width:980px){
+ body.adm #bar{display:flex}
+ #v-admin{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ #mnav{display:flex;position:sticky;top:0;z-index:6;background:rgba(5,7,15,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+ .top{position:static;padding:10px 12px}.top .row{width:100%}.top .btn{flex:1 1 45%}
+ .wrap{padding:12px;gap:0}
+ .btn,.acts button{min-height:44px}
+ input[type=text],input[type=url],textarea{font-size:16px;min-height:44px}
+ .hint{font-size:14px}
+ body.adm #ver,body.adm #sync{bottom:74px}
+}
+@media(max-width:600px){
+ .g{grid-template-columns:48px minmax(0,1fr)}
+ .g .acts{grid-column:1/-1;justify-content:stretch}.g .acts button{flex:1;min-width:44px}
+ .th,.sm{width:48px;height:48px}
+ .card{padding:12px;border-radius:12px}
+ .choose a{width:100%}
+}
+.main{inset:20vh 4vw 15vh}.q{bottom:4.5vh}
+.q div.sm,.al div.sm{display:grid;grid-template-columns:none;place-items:center;padding:0;border:0;background:linear-gradient(135deg,#25357e,#5a2a74);backdrop-filter:none;transform:none;gap:0;outline:0}
+@media(max-aspect-ratio:1/1),(max-width:800px){
+ .hd{max-width:94vw;left:3vw;top:1.2vh;padding:.8vh 3vw}.hd img{max-height:7vh;max-width:22vw}
+ .hd b{font-size:clamp(12px,3.4vw,24px)}.hd span{font-size:clamp(11px,2.8vw,18px)}
+ .main{inset:13vh 5vw 12vh;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:2vh;text-align:center;overflow:hidden}
+ .scene{height:100%;width:auto;max-width:90%;justify-self:center}
+ .info h1{font-size:clamp(30px,10vw,72px)}
+ .kick{font-size:clamp(11px,3vw,18px);padding:1.2vw 4vw;margin-bottom:1.5vh}
+ .lbl{margin:1.2vh 0 1vh;font-size:clamp(11px,3vw,18px)}
+ .chips{justify-content:center;gap:2vw}.chips span{font-size:clamp(12px,3.6vw,20px);padding:1vw 3vw}
+ .q{gap:2vw;bottom:1.5vh;overflow:hidden}.q div{font-size:clamp(11px,3vw,16px);padding:1vw 3vw 1vw 1vw}.q .sm{width:8vw;height:8vw;font-size:4vw}.q em{font-size:clamp(10px,2.6vw,14px)}
+ .third{right:0;max-width:100vw;bottom:10vh;padding:2vw 4vw;gap:3vw}.third .big{width:18vw;height:18vw;font-size:8vw}.third h1{font-size:clamp(20px,6vw,40px)}.third p{font-size:clamp(11px,3vw,18px)}
+ .ax{inset:13vh 4vw 3vh}.now{font-size:clamp(20px,6vw,40px);padding:2vw 4vw}.al{grid-template-columns:1fr;overflow:auto}.al .sm{width:12vw;height:12vw}.al div{font-size:clamp(13px,3.6vw,20px)}
+ .mid h1{font-size:clamp(30px,9vw,70px)}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ .hd img{max-height:9vh}.main{inset:19vh 4vw 15vh}.kick{margin-bottom:1vh}.lbl{margin:1vh 0 .5vh}.q{bottom:1vh}.third{bottom:4vh}
+}
 </style>
 </head>
 <body>
-<div id="ver"></div><div id="sync"></div><div id="toast"></div>
+<div id="bar"><div id="barN">Nadie en el podio</div><button class="btn" id="bLt">⏳ Atrasado</button><button class="btn gold" id="bNx">⏭ Siguiente</button></div><div id="ver"></div><div id="sync"></div><div id="toast"></div>
 
 <div class="view" id="v-home"><div>
   <h1>🎓 Desfile de<br>Graduación</h1>
@@ -161,6 +208,7 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
 <div class="view" id="v-admin">
   <div class="top"><h2>🎓 Control del desfile</h2>
     <div class="row"><button class="btn gold" id="oPub">Abrir pantalla pública</button><button class="btn" id="oAux">Abrir auxiliar</button><button class="btn" id="exp">Exportar</button><button class="btn" id="imp">Importar</button><button class="btn red" id="rst">Reiniciar</button><input type="file" id="impF" accept="application/json" hidden></div></div>
+  <nav id="mnav"><button data-go="cLista">📋 Lista</button><button data-go="cAdd">➕ Agregar</button><button data-go="cfg">⚙ Evento</button><button data-go="cLinks">🔗 Enlaces</button></nav>
   <div class="wrap"><div>
     <div class="card"><details id="guide" open><summary>📘 Guía de inicio rápido</summary><ol>
       <li>En “Ceremonia” escribe el nombre del evento, la institución, carrera y sube el logo.</li>
@@ -177,7 +225,7 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
       <div class="row"><button class="btn" data-m="foto">📸 Foto 3D</button><button class="btn" data-m="video">🎬 Video</button><button class="btn" data-m="cam">📹 Cámara web</button></div>
       <label>Video (YouTube o enlace .mp4)</label><input type="url" data-c="video" placeholder="https://…">
       <p class="hint">En video y cámara, la pantalla muestra la foto y el nombre en un tercio inferior. La cámara se activa en el equipo de la pantalla pública.</p></div>
-    <div class="card"><h3>Lista de graduados <span id="cnt" class="hint"></span></h3><ul id="list"></ul></div>
+    <div class="card" id="cLista"><h3>Lista de graduados <span id="cnt" class="hint"></span></h3><ul id="list"></ul></div>
   </div><div>
     <div class="card" id="cfg"><h3>Ceremonia (reutilizable)</h3>
       <label>Título del evento</label><input type="text" data-c="title">
@@ -186,13 +234,13 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
       <label>Detalles (fecha, lugar…)</label><input type="text" data-c="detail">
       <label>Logo (enlace)</label><input type="url" data-c="logo" placeholder="https://…/logo.png">
       <div class="row" style="margin-top:8px"><button class="btn" id="lgUp">Subir logo</button><button class="btn" id="lgOff">Quitar</button><input type="file" id="lgF" accept="image/*" hidden><label style="margin:0">Color</label><input type="color" data-c="ac"></div></div>
-    <div class="card"><h3 id="fh">Agregar graduado</h3>
+    <div class="card" id="cAdd"><h3 id="fh">Agregar graduado</h3>
       <label>Nombre del graduado(a)</label><input type="text" id="fName">
       <label>Foto (enlace)</label><input type="url" id="fPh" placeholder="https://…">
       <div class="row" style="margin-top:6px"><button class="btn" id="phUp">📷 Cargar imagen</button><span class="hint" id="phOk"></span><input type="file" id="phF" accept="image/*" hidden></div>
       <label>Acompañantes (uno por línea: Nombre - Relación)</label><textarea id="fCp" placeholder="María Pérez - Mamá&#10;Juan Gómez - Papá&#10;Rosa Gómez - Tía"></textarea>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="fSave">Agregar</button><button class="btn" id="fCancel" hidden>Cancelar</button></div></div>
-    <div class="card"><h3>Enlaces y sincronización</h3>
+    <div class="card" id="cLinks"><h3>Enlaces y sincronización</h3>
       <label>Pantalla pública</label><div class="row"><input type="text" id="lkP" readonly style="flex:1"><button class="btn" data-cp="lkP">Copiar</button></div>
       <label>Pantalla auxiliar</label><div class="row"><input type="text" id="lkA" readonly style="flex:1"><button class="btn" data-cp="lkA">Copiar</button></div>
       <p class="hint" id="net"></p><button class="btn" id="newRoom" style="margin-top:8px">Nueva sala</button></div>
@@ -205,7 +253,7 @@ input:focus,textarea:focus{border-color:var(--ac);outline:0;box-shadow:0 0 0 3px
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='1.2',KEY='grad_v1';
+const VER='1.3',KEY='grad_v1';
 const DEF={title:'Ceremonia de Graduación',inst:'',career:'',detail:'',logo:'',ac:'#f6bd4a',gs:[],cur:null,media:'foto',video:'',ts:0};
 let S=Object.assign({},DEF),edit=null,upPh='';
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -230,7 +278,7 @@ const A={
 };
 
 /* rutas y render */
-function route(){const v=location.hash.slice(1),id=['admin','publico','aux'].includes(v)?v:'home';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+id));return id}
+function route(){const v=location.hash.slice(1),id=['admin','publico','aux'].includes(v)?v:'home';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+id));document.body.classList.toggle('adm',id==='admin');return id}
 function render(){if(route()==='admin'&&!RM)newRoom(true);const v=route();document.documentElement.style.setProperty('--ac',S.ac||'#f6bd4a');
   document.title=v==='home'||v==='admin'?'Graduación · Desfile al podio':S.title;
   if(v==='admin')rAdmin();if(v==='publico')rPub();if(v==='aux')rAux();badge()}
@@ -258,7 +306,7 @@ function rAux(){const c=cur(),up=upcoming(),late=S.gs.filter(g=>g.st==='late'),d
   $('#v-aux').innerHTML=hdr()+`<div class="ax"><div class="now"><div><small>Ahora en el podio · ${done} de ${S.gs.length} han pasado</small>${c?esc(c.n):'—'}</div></div><div class="al">${up.length?`<h4>Siguen en orden</h4>`+up.map((g,i)=>row(g,i<3)).join(''):''}${late.length?`<h4>Esperando llegada</h4>`+late.map(g=>row(g)).join(''):''}</div></div>`}
 
 /* admin */
-function rAdmin(){
+function rAdmin(){{const c0=cur();$('#barN').textContent=c0?'Ahora: '+c0.n:'Nadie en el podio'}
   if(!$('#cfg').contains(document.activeElement))$$('[data-c]').forEach(i=>{const v=S[i.dataset.c]||'';i.value=/^data:/.test(v)?'':v});
   const c=cur();$('#now').innerHTML=c?`${ph(c,'th')}<div><b style="font-size:20px">${esc(c.n)}</b><br><small class="hint">${esc(cpTxt(c))||'Sin acompañantes'}</small></div>`:'<span class="hint">Nadie en el podio. Pulsa ▶ en un graduado.</span>';
   $$('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.media));
@@ -283,7 +331,7 @@ function initAdmin(){
   L.ondragstart=e=>{const li=e.target.closest('li');if(li)drag=+li.dataset.id};
   L.ondragover=e=>e.preventDefault();
   L.ondrop=e=>{e.preventDefault();const li=e.target.closest('li');if(li&&drag)A.drop(drag,+li.dataset.id);drag=null};
-  $('#nx').onclick=A.next;$('#lt').onclick=()=>S.cur?A.late(S.cur):toast('No hay graduado en el podio');
+  $('#nx').onclick=$('#bNx').onclick=A.next;$('#bLt').onclick=()=>S.cur?A.late(S.cur):toast('No hay graduado en el podio');$$('[data-go]').forEach(b=>b.onclick=()=>$('#'+b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'}));$('#lt').onclick=()=>S.cur?A.late(S.cur):toast('No hay graduado en el podio');
   $$('[data-m]').forEach(b=>b.onclick=()=>{S.media=b.dataset.m;save()});
   $$('[data-c]').forEach(i=>i.onchange=()=>{S[i.dataset.c]=i.value.trim?i.value.trim():i.value;save()});
   $('#lgUp').onclick=()=>$('#lgF').click();
@@ -325,6 +373,7 @@ addEventListener('storage',e=>{if(e.key===KEY&&route()!=='admin'){try{S=Object.a
 addEventListener('hashchange',render);
 addEventListener('keydown',e=>{if(['publico','aux'].includes(route())&&(e.key==='f'||e.key==='F'))document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
 addEventListener('dblclick',()=>{if(['publico','aux'].includes(route()))document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+if(innerWidth<980)$('#guide').open=false;
 initAdmin();render();
 </script>
 </body>
