@@ -194,6 +194,34 @@ html{-webkit-text-size-adjust:100%}
 :root{--u:min(1vw,1.7778vh)}
 .main{grid-template-rows:minmax(0,1fr)}.info{min-width:0;transform-origin:left center}
 @media(max-aspect-ratio:1/1),(max-width:800px){.main{grid-template-rows:minmax(0,45fr) minmax(0,55fr)}.info{transform-origin:center top;align-self:start}}
+
+select{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;color:var(--ink)}select option{color:#111}
+#cStaff{scroll-margin-top:56px}.gh{font-family:var(--cap);letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--ac);margin:10px 0 4px}
+.sr{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}.sr small{color:var(--mut)}.sr button{border:0;background:rgba(255,255,255,.1);border-radius:5px;min-width:32px;min-height:32px;cursor:pointer}
+.stf{position:absolute;inset:21vh calc(5*var(--u)) 6vh;z-index:2;display:flex;flex-direction:column;gap:2vh;overflow:hidden}
+.stt{font-family:var(--disp);font-weight:800;text-align:center;font-size:clamp(26px,calc(4.4*var(--u)),80px);background:var(--gl);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(26*var(--u)),1fr));gap:calc(1.2*var(--u));transform-origin:top center;animation:in .8s both}
+.stg div{background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-left:calc(.25*var(--u)) solid var(--ac);border-radius:10px;padding:calc(.9*var(--u)) calc(1.4*var(--u))}
+.stg b{display:block;font-family:var(--disp);font-weight:600;font-size:clamp(14px,calc(1.9*var(--u)),34px)}
+.stg span{font-family:var(--cap);letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-size:clamp(10px,calc(1.05*var(--u)),18px)}
+.stg p{grid-column:1/-1;text-align:center;opacity:.7;font-size:clamp(14px,calc(2*var(--u)),30px)}
+.mid .pr{font-family:var(--cap);letter-spacing:.2em;text-transform:uppercase;color:var(--ac);font-size:clamp(14px,calc(2.2*var(--u)),38px);margin-top:calc(1.6*var(--u))}
+.mid .lm{font-family:var(--disp);font-style:italic;opacity:.9}.mid .pd{font-size:clamp(13px,calc(1.6*var(--u)),26px);opacity:.75}
+@media(max-aspect-ratio:1/1),(max-width:800px){.stf{inset:15vh 4vw 5vh}.stg{grid-template-columns:1fr 1fr}}
+
+#cCd{scroll-margin-top:56px}
+input[type=datetime-local]{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);color-scheme:dark;min-height:44px;font-size:16px}
+.cdw{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;text-align:center;gap:calc(1.6*var(--u));padding-top:6vh}
+.cdl{font-family:var(--cap);letter-spacing:.3em;text-transform:uppercase;color:var(--ac);font-size:clamp(14px,calc(2.6*var(--u)),44px);font-weight:500}
+.cdn{font-family:var(--disp);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;font-size:clamp(52px,calc(19*var(--u)),420px);background:var(--gl);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 calc(3*var(--u)) var(--glow))}
+.cdn.long{font-size:clamp(40px,calc(13*var(--u)),300px)}.cdn.go{font-size:clamp(34px,calc(10*var(--u)),240px)}
+.cdn.last{animation:pls 1s ease-in-out infinite}@keyframes pls{50%{transform:scale(1.05)}}
+.cdb{width:calc(60*var(--u));max-width:84%;height:calc(.55*var(--u));min-height:4px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden}.cdb i{display:block;height:100%;background:var(--gl)}
+.cdd{opacity:.8;font-size:clamp(13px,calc(1.8*var(--u)),30px)}
+.cda{position:absolute;top:2.2vh;right:calc(3*var(--u));z-index:5;display:flex;gap:calc(1.2*var(--u));align-items:center;padding:calc(.7*var(--u)) calc(1.6*var(--u));border:1px solid var(--ac);border-radius:999px;background:rgba(255,255,255,.07);backdrop-filter:blur(8px);font-size:clamp(12px,calc(1.5*var(--u)),24px)}
+.cda span{font-family:var(--cap);letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}.cda b{font-family:var(--disp);font-variant-numeric:tabular-nums;font-size:1.5em}
+@media(max-width:980px){#mnav{overflow-x:auto}#mnav button{flex:1 0 auto;padding:12px 10px}}
+@media(max-aspect-ratio:1/1),(max-width:800px){.cda{top:auto;bottom:4vh;right:3vw;left:3vw;justify-content:center}}
 </style>
 </head>
 <body>
@@ -211,8 +239,8 @@ html{-webkit-text-size-adjust:100%}
 
 <div class="view" id="v-admin">
   <div class="top"><h2>🎓 Control del desfile</h2>
-    <div class="row"><button class="btn gold" id="oPub">Abrir pantalla pública</button><button class="btn" id="oAux">Abrir auxiliar</button><button class="btn" id="exp">Exportar</button><button class="btn" id="imp">Importar</button><button class="btn red" id="rst">Reiniciar</button><input type="file" id="impF" accept="application/json" hidden></div></div>
-  <nav id="mnav"><button data-go="cLista">📋 Lista</button><button data-go="cAdd">➕ Agregar</button><button data-go="cfg">⚙ Evento</button><button data-go="cLinks">🔗 Enlaces</button></nav>
+    <div class="row"><button class="btn gold" id="oPub">Abrir pantalla pública</button><button class="btn" id="oAux">Abrir auxiliar</button><button class="btn" id="exp">Exportar</button><button class="btn" id="imp">Importar</button><button class="btn red" id="rst">↺ Volver a empezar</button><input type="file" id="impF" accept="application/json" hidden></div></div>
+  <nav id="mnav"><button data-go="cLista">📋 Lista</button><button data-go="cAdd">➕ Agregar</button><button data-go="cCd">⏱ Cuenta</button><button data-go="cfg">⚙ Evento</button><button data-go="cStaff">👥 Plantel</button><button data-go="cLinks">🔗 Enlaces</button></nav>
   <div class="wrap"><div>
     <div class="card"><details id="guide" open><summary>📘 Guía de inicio rápido</summary><ol>
       <li>En “Ceremonia” escribe el nombre del evento, la institución, carrera y sube el logo.</li>
@@ -221,6 +249,8 @@ html{-webkit-text-size-adjust:100%}
       <li>⏭ Siguiente marca al actual como listo y llama al que sigue.</li>
       <li>Si alguien no llega: botón <b>⏳ Atrasado</b> lo manda al final; cuando llegue pulsa <b>✅ Llegó</b> y pasa de siguiente.</li>
       <li>Abre la pantalla pública (proyector, tecla F o doble clic = pantalla completa) y la auxiliar en otros equipos con los enlaces de abajo. Cópialos con el botón: llevan el código de sala; sin él las otras pantallas no se sincronizan.</li>
+    <li>Opcional: en “Plantel” pega los nombres (Nombre - Cargo, uno por línea) y muéstralos en la pantalla pública con los botones de cada grupo. Al llamar a un graduado vuelve solo al desfile.</li>
+    <li>Opcional: en “Cuenta regresiva” elige qué comienza (programa, desfile, receso…) y los minutos, o una hora exacta. Se ve grande en las pantallas.</li>
     </ol></details></div>
     <div class="card"><h3>Ahora en el podio</h3>
       <div id="now" class="row" style="margin-bottom:10px"></div>
@@ -229,15 +259,32 @@ html{-webkit-text-size-adjust:100%}
       <div class="row"><button class="btn" data-m="foto">📸 Foto 3D</button><button class="btn" data-m="video">🎬 Video</button><button class="btn" data-m="cam">📹 Cámara web</button></div>
       <label>Video (YouTube o enlace .mp4)</label><input type="url" data-c="video" placeholder="https://…">
       <p class="hint">En video y cámara, la pantalla muestra la foto y el nombre en un tercio inferior. La cámara se activa en el equipo de la pantalla pública.</p></div>
-    <div class="card" id="cLista"><h3>Lista de graduados <span id="cnt" class="hint"></span></h3><ul id="list"></ul></div>
+    <div class="card" id="cCd"><h3>⏱ Cuenta regresiva</h3>
+      <div class="hint" id="cdS" style="margin:-4px 0 8px"></div>
+      <label>Qué comienza</label><input type="text" id="cdL" value="Inicia el programa">
+      <div class="row" style="margin-top:6px"><button class="btn" data-lb="Inicia el programa">Programa</button><button class="btn" data-lb="Inicia el desfile">Desfile</button><button class="btn" data-lb="Continuamos en">Receso</button><button class="btn" data-lb="Brindis y refrigerio">Refrigerio</button></div>
+      <label>Iniciar ahora con…</label><div class="row"><button class="btn gold" data-min="1">1 min</button><button class="btn gold" data-min="5">5 min</button><button class="btn gold" data-min="10">10 min</button><button class="btn gold" data-min="15">15 min</button><button class="btn gold" data-min="30">30 min</button><button class="btn gold" data-min="60">1 hora</button></div>
+      <label>O programar fecha y hora exacta</label><div class="row"><input type="datetime-local" id="cdT" style="flex:1;min-width:0"><button class="btn gold" id="cdAt">Programar</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" data-add="-1">−1 min</button><button class="btn" data-add="1">+1 min</button><button class="btn" data-add="5">+5 min</button><button class="btn red" id="cdX">⏹ Detener</button></div>
+      <p class="hint">Se ve grande en la pantalla pública y como aviso en la auxiliar. Al llegar a cero dice “¡Comenzamos!” y vuelve sola; si llamas a un graduado, también.</p></div>
+    <div class="card" id="cLista"><h3>Lista de graduados <span id="cnt" class="hint"></span></h3><div class="row" style="margin-bottom:10px"><button class="btn red" id="rst2">↺ Volver a empezar</button><span class="hint">Todos quedan pendientes y la lista vuelve a su orden original.</span></div><ul id="list"></ul></div>
   </div><div>
     <div class="card" id="cfg"><h3>Ceremonia (reutilizable)</h3>
       <label>Título del evento</label><input type="text" data-c="title">
       <label>Colegio / Unidad educativa / Instituto / Universidad</label><input type="text" data-c="inst">
       <label>Carrera / curso / promoción</label><input type="text" data-c="career">
       <label>Detalles (fecha, lugar…)</label><input type="text" data-c="detail">
+      <label>Nombre de la promoción</label><input type="text" data-c="promo" placeholder="Ej.: Los Faroles 2026">
+      <label>Lema de la promoción (opcional)</label><input type="text" data-c="lema">
+      <label>Padrino / madrina de promoción (opcional)</label><input type="text" data-c="padrino">
       <label>Logo (enlace)</label><input type="url" data-c="logo" placeholder="https://…/logo.png">
       <div class="row" style="margin-top:8px"><button class="btn" id="lgUp">Subir logo</button><button class="btn" id="lgOff">Quitar</button><input type="file" id="lgF" accept="image/*" hidden><label style="margin:0">Color</label><input type="color" data-c="ac"></div></div>
+    <div class="card" id="cStaff"><h3>Plantel de la institución</h3>
+      <label>Grupo</label><select id="stG"><option value="aut">Autoridades e invitados</option><option value="doc">Plantel docente</option><option value="adm">Personal administrativo</option><option value="ser">Personal de servicio</option></select>
+      <label>Nombres (uno por línea: Nombre - Cargo)</label><textarea id="stT" placeholder="Lic. Ana Pérez - Directora&#10;Prof. Juan Gómez - Matemática&#10;Sra. Rosa Vaca - Portería"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn gold" id="stAdd">Agregar al grupo</button></div>
+      <label>Mostrar en la pantalla pública</label><div class="row" id="stV"></div>
+      <div id="stL" style="margin-top:10px"></div></div>
     <div class="card" id="cAdd"><h3 id="fh">Agregar graduado</h3>
       <label>Nombre del graduado(a)</label><input type="text" id="fName">
       <label>Foto (enlace)</label><input type="url" id="fPh" placeholder="https://…">
@@ -257,8 +304,9 @@ html{-webkit-text-size-adjust:100%}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='1.4',KEY='grad_v1';
-const DEF={title:'Ceremonia de Graduación',inst:'',career:'',detail:'',logo:'',ac:'#f6bd4a',gs:[],cur:null,media:'foto',video:'',ts:0};
+const VER='1.7',KEY='grad_v1';
+const GR={aut:'Autoridades e invitados',doc:'Plantel docente',adm:'Personal administrativo',ser:'Personal de servicio'};
+const DEF={title:'Ceremonia de Graduación',inst:'',career:'',detail:'',logo:'',ac:'#f6bd4a',gs:[],cur:null,media:'foto',video:'',promo:'',lema:'',padrino:'',staff:[],view:'',cd:{on:false,t:0,t0:0,label:''},ts:0};
 let S=Object.assign({},DEF),edit=null,upPh='';
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 $('#ver').textContent='Graduación v'+VER;
@@ -272,13 +320,14 @@ const ph=(g,c)=>g.ph?`<img class="${c}" src="${esc(g.ph)}" alt="">`:`<div class=
 const upcoming=()=>S.gs.filter(g=>!g.st&&g.id!==S.cur);
 
 /* acciones */
+const renum=()=>S.gs.forEach((g,i)=>g.o=i);
 const A={
-  call(id){const g=G(id);if(!g)return;if(g.st==='late')g.st='';S.cur=id;save()},
-  next(){const c=cur();if(c)c.st='done';const n=S.gs.find(g=>!g.st&&g.id!==S.cur);S.cur=n?n.id:null;save()},
+  call(id){const g=G(id);if(!g)return;if(g.st==='late')g.st='';S.cur=id;S.view='';S.cd.on=false;save()},
+  next(){const c=cur();if(c)c.st='done';const n=S.gs.find(g=>!g.st&&g.id!==S.cur);S.cur=n?n.id:null;S.view='';S.cd.on=false;save()},
   late(id){const i=S.gs.findIndex(g=>g.id===id);if(i<0)return;const g=S.gs.splice(i,1)[0];g.st='late';S.gs.push(g);if(S.cur===id){const n=S.gs.find(x=>!x.st);S.cur=n?n.id:null}save()},
   here(id){const i=S.gs.findIndex(g=>g.id===id);if(i<0)return;const g=S.gs.splice(i,1)[0];g.st='';const c=S.gs.findIndex(x=>x.id===S.cur);S.gs.splice(c+1,0,g);save();toast(g.n+' ya llegó: pasa de siguiente')},
-  move(id,d){const i=S.gs.findIndex(g=>g.id===id),j=i+d;if(j<0||j>=S.gs.length)return;[S.gs[i],S.gs[j]]=[S.gs[j],S.gs[i]];save()},
-  drop(a,b){const i=S.gs.findIndex(g=>g.id===a),j=S.gs.findIndex(g=>g.id===b);if(i<0||j<0||i===j)return;const g=S.gs.splice(i,1)[0];S.gs.splice(j,0,g);save()}
+  move(id,d){const i=S.gs.findIndex(g=>g.id===id),j=i+d;if(j<0||j>=S.gs.length)return;[S.gs[i],S.gs[j]]=[S.gs[j],S.gs[i]];renum();save()},
+  drop(a,b){const i=S.gs.findIndex(g=>g.id===a),j=S.gs.findIndex(g=>g.id===b);if(i<0||j<0||i===j)return;const g=S.gs.splice(i,1)[0];S.gs.splice(j,0,g);renum();save()}
 };
 
 /* rutas y render */
@@ -286,20 +335,35 @@ function route(){const v=location.hash.slice(1),id=['admin','publico','aux'].inc
 function render(){if(route()==='admin'&&!RM)newRoom(true);const v=route();document.documentElement.style.setProperty('--ac',S.ac||'#f6bd4a');
   document.title=v==='home'||v==='admin'?'Graduación · Desfile al podio':S.title;
   if(v==='admin')rAdmin();if(v==='publico')rPub();if(v==='aux')rAux();badge()}
-const hdr=()=>`<div class="hd">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<div>${S.inst?`<b>${esc(S.inst)}</b>`:''}<span>${esc(S.title)}</span>${S.career||S.detail?`<span>${esc([S.career,S.detail].filter(Boolean).join(' · '))}</span>`:''}</div></div>`;
+const hdr=()=>`<div class="hd">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<div>${S.inst?`<b>${esc(S.inst)}</b>`:''}<span>${esc(S.title)}</span>${S.promo?`<span>Promoción “${esc(S.promo)}”</span>`:''}${S.career||S.detail?`<span>${esc([S.career,S.detail].filter(Boolean).join(' · '))}</span>`:''}</div></div>`;
 
 /* pantalla pública */
 let pk='',camS=null;
 function fit(){const i=$('#v-publico .info'),m=$('#v-publico .main');if(!i||!m)return;i.style.transform='';const port=innerWidth<=innerHeight||innerWidth<=800,lim=(port?m.clientHeight*.55:m.clientHeight)*.97,z=Math.max(.3,Math.min(1,lim/(i.offsetHeight||1)));if(z<1)i.style.transform='scale('+z.toFixed(3)+')'}
-addEventListener('resize',()=>{if(route()==='publico')fit()});
+addEventListener('resize',()=>{if(route()==='publico'){fit();fitStf()}});
 function camStop(){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}}
 function mediaHTML(){if(S.media==='cam')return '<video class="mv" id="cam" autoplay muted playsinline></video>';
   const u=(S.video||'').trim(),y=u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
   if(y)return `<iframe class="mv" src="https://www.youtube.com/embed/${y[1]}?autoplay=1&mute=1&controls=0&rel=0" allow="autoplay;encrypted-media"></iframe>`;
   return u?`<video class="mv" src="${esc(u)}" autoplay muted loop playsinline></video>`:''}
-function rPub(){const c=cur(),up=upcoming().slice(0,3),k=JSON.stringify([S.title,S.inst,S.career,S.detail,S.logo,S.media,S.video,c,up,S.gs.indexOf(c),S.gs.length&&S.gs.every(g=>g.st==='done')]);
-  if(k===pk)return;pk=k;camStop();let h=hdr();
-  if(!c){const fin=S.gs.length&&S.gs.every(g=>g.st==='done');h+=`<div class="mid"><div><h1>${fin?'¡Felicitaciones, graduados!':esc(S.title)}</h1><p>${fin?esc(S.inst):'Muy pronto comenzamos el desfile'}</p></div></div>`}
+const cdActive=()=>!!(S.cd&&S.cd.on&&Date.now()<S.cd.t+10000);
+function fmt(ms){if(ms<=0)return '¡Comenzamos!';let t=Math.ceil(ms/1000);const d=Math.floor(t/86400);t%=86400;const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,z=n=>String(n).padStart(2,'0');return(d?d+' d ':'')+(h||d?z(h)+':':'')+z(m)+':'+z(x)}
+const cdLb=()=>esc(S.cd.label||'Inicia el programa');
+const cdHTML=()=>`<div class="cdw"><div class="cdl">${cdLb()}</div><div class="cdn" id="cdn"></div><div class="cdb"><i></i></div><div class="cdd">${esc(new Date(S.cd.t).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false}))} hs</div></div>`;
+const cdA=()=>`<div class="cda"><span>${cdLb()}</span><b id="cdn"></b></div>`;
+let cdLast=null;
+function tickCd(){const v=route(),n=$('#v-'+v+' #cdn');
+  if(n&&S.cd&&S.cd.t){const ms=S.cd.t-Date.now(),tx=fmt(ms);n.textContent=tx;n.classList.toggle('go',ms<=0);n.classList.toggle('long',ms>0&&tx.length>5);n.classList.toggle('last',ms>0&&ms<=10000);const b=$('#v-'+v+' .cdb i');if(b)b.style.width=Math.max(0,Math.min(100,100*(Date.now()-S.cd.t0)/Math.max(1,S.cd.t-S.cd.t0)))+'%'}
+  const a=cdActive();if(a!==cdLast){cdLast=a;if(v==='publico'||v==='aux')render()}
+  const st=$('#cdS');if(st&&S.cd)st.textContent=S.cd.on?(S.cd.t>Date.now()?'Faltan '+fmt(S.cd.t-Date.now())+' · '+(S.cd.label||'Inicia el programa'):'La cuenta terminó'):'Sin cuenta regresiva activa'}
+setInterval(tickCd,250);
+function stfHTML(){const ls=S.staff.filter(x=>x.g===S.view);return `<div class="stf"><div class="stt">${esc(GR[S.view])}</div><div class="stg">${ls.length?ls.map(x=>`<div><b>${esc(x.n)}</b><span>${esc(x.r)}</span></div>`).join(''):'<p>Aún no hay nombres en este grupo</p>'}</div></div>`}
+function fitStf(){const g=$('#v-publico .stg'),m=$('#v-publico .stf');if(!g||!m)return;g.style.transform='';const lim=(m.clientHeight-$('#v-publico .stt').offsetHeight)*.95,port=innerWidth<=innerHeight||innerWidth<=800,mx=port?3:8,u=Math.min(innerWidth/100,innerHeight*.017778);
+  for(let k=1;k>=.35;k-=.05)for(let c=port?1:2;c<=mx;c++){g.style.setProperty('--u',(u*k).toFixed(2)+'px');g.style.gridTemplateColumns='repeat('+c+',minmax(0,1fr))';if(g.offsetHeight<=lim)return}
+  const z=Math.max(.3,lim/(g.offsetHeight||1));if(z<1)g.style.transform='scale('+z.toFixed(3)+')'}
+function rPub(){const c=cur(),up=upcoming().slice(0,3),k=JSON.stringify([S.title,S.inst,S.career,S.detail,S.promo,S.lema,S.padrino,S.view,S.view?S.staff:0,cdActive()?S.cd:0,S.logo,S.media,S.video,c,up,S.gs.indexOf(c),S.gs.length&&S.gs.every(g=>g.st==='done')]);
+  if(k===pk)return;pk=k;camStop();let h=hdr();if(cdActive()){$('#v-publico').innerHTML=h+cdHTML();tickCd();return}if(S.view){$('#v-publico').innerHTML=h+stfHTML();fitStf();return}
+  if(!c){const fin=S.gs.length&&S.gs.every(g=>g.st==='done');h+=`<div class="mid"><div><h1>${fin?'¡Felicitaciones, graduados!':esc(S.title)}</h1><p>${fin?esc(S.inst):'Muy pronto comenzamos el desfile'}</p>${S.promo?`<p class="pr">Promoción “${esc(S.promo)}”</p>`:''}${S.lema?`<p class="lm">${esc(S.lema)}</p>`:''}${S.padrino?`<p class="pd">${esc(S.padrino)}</p>`:''}</div></div>`}
   else if(S.media==='foto'){h+=`<div class="main"><div class="scene">${ph(c,'big')}<div class="podium"></div></div><div class="info"><div class="kick">Desfila al podio · ${S.gs.indexOf(c)+1} de ${S.gs.length}</div><h1>${esc(c.n)}</h1>${c.cp.length?`<div class="lbl">Lo acompañan</div><div class="chips">${c.cp.map(p=>`<span><b>${esc(p.n)}</b>${p.r?`<i style="font-style:normal">${esc(p.r)}</i>`:''}</span>`).join('')}</div>`:''}</div></div>
     <div class="q">${up.length?'<em>Después</em>':''}${up.map(g=>`<div>${ph(g,'sm')}<span>${esc(g.n)}</span></div>`).join('')}</div>`}
   else{h=mediaHTML()+h+`<div class="third">${ph(c,'big')}<div><h1>${esc(c.n)}</h1>${c.cp.length?`<p>${esc(cpTxt(c))}</p>`:''}${up.length?`<small>Después: ${esc(up[0].n)}</small>`:''}</div></div>`}
@@ -309,10 +373,12 @@ function rPub(){const c=cur(),up=upcoming().slice(0,3),k=JSON.stringify([S.title
 /* pantalla auxiliar (para graduados que esperan) */
 function rAux(){const c=cur(),up=upcoming(),late=S.gs.filter(g=>g.st==='late'),done=S.gs.filter(g=>g.st==='done').length;
   const row=(g,h)=>`<div class="${h?'hl':''}">${ph(g,'sm')}<span><b>${esc(g.n)}</b><small>${esc(cpTxt(g))}</small></span></div>`;
-  $('#v-aux').innerHTML=hdr()+`<div class="ax"><div class="now"><div><small>Ahora en el podio · ${done} de ${S.gs.length} han pasado</small>${c?esc(c.n):'—'}</div></div><div class="al">${up.length?`<h4>Siguen en orden</h4>`+up.map((g,i)=>row(g,i<3)).join(''):''}${late.length?`<h4>Esperando llegada</h4>`+late.map(g=>row(g)).join(''):''}</div></div>`}
+  $('#v-aux').innerHTML=hdr()+(cdActive()?cdA():'')+`<div class="ax"><div class="now"><div><small>Ahora en el podio · ${done} de ${S.gs.length} han pasado</small>${c?esc(c.n):'—'}</div></div><div class="al">${up.length?`<h4>Siguen en orden</h4>`+up.map((g,i)=>row(g,i<3)).join(''):''}${late.length?`<h4>Esperando llegada</h4>`+late.map(g=>row(g)).join(''):''}</div></div>`}
 
 /* admin */
-function rAdmin(){{const c0=cur();$('#barN').textContent=c0?'Ahora: '+c0.n:'Nadie en el podio'}
+function rStaff(){$('#stV').innerHTML=Object.keys(GR).map(k=>`<button class="btn ${S.view===k?'on':''}" data-v="${k}">${esc(GR[k])} (${S.staff.filter(x=>x.g===k).length})</button>`).join('')+`<button class="btn gold" data-v="">↩ Volver al desfile</button>`;
+  $('#stL').innerHTML=Object.keys(GR).map(k=>{const ls=S.staff.filter(x=>x.g===k);return ls.length?`<h4 class="gh">${esc(GR[k])}</h4>`+ls.map(x=>`<div class="sr"><span><b>${esc(x.n)}</b> <small>${esc(x.r)}</small></span><button data-del="${x.id}" title="Quitar">✕</button></div>`).join(''):''}).join('')||'<p class="hint">Aún no hay nombres.</p>'}
+function rAdmin(){rStaff();{const c0=cur();$('#barN').textContent=S.view?'Mostrando: '+GR[S.view]:c0?'Ahora: '+c0.n:'Nadie en el podio'}
   if(!$('#cfg').contains(document.activeElement))$$('[data-c]').forEach(i=>{const v=S[i.dataset.c]||'';i.value=/^data:/.test(v)?'':v});
   const c=cur();$('#now').innerHTML=c?`${ph(c,'th')}<div><b style="font-size:20px">${esc(c.n)}</b><br><small class="hint">${esc(cpTxt(c))||'Sin acompañantes'}</small></div>`:'<span class="hint">Nadie en el podio. Pulsa ▶ en un graduado.</span>';
   $$('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.media));
@@ -324,7 +390,7 @@ function shrink(f,MX){return new Promise((ok,no)=>{const fr=new FileReader();fr.
 function initAdmin(){
   $('#fSave').onclick=()=>{const n=$('#fName').value.trim();if(!n)return toast('Escribe el nombre');
     const o={n,ph:$('#fPh').value.trim()||upPh,cp:parseCp($('#fCp').value)};
-    if(edit&&G(edit))Object.assign(G(edit),o);else S.gs.push(Object.assign({id:Date.now(),st:''},o));
+    if(edit&&G(edit))Object.assign(G(edit),o);else S.gs.push(Object.assign({id:Date.now(),st:'',o:S.gs.length},o));
     formReset();save();$('#fName').focus()};
   $('#fCancel').onclick=formReset;
   $('#phUp').onclick=()=>$('#phF').click();
@@ -346,7 +412,17 @@ function initAdmin(){
   $('#oPub').onclick=()=>window.open(base()+'#publico','gr_pub');$('#oAux').onclick=()=>window.open(base()+'#aux','gr_aux');
   $$('[data-cp]').forEach(b=>b.onclick=async()=>{const i=$('#'+b.dataset.cp);try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}toast('Enlace copiado')});
   $('#newRoom').onclick=()=>newRoom();
-  $('#rst').onclick=()=>{if(!confirm('¿Reiniciar el desfile? Todos vuelven a pendiente.'))return;S.gs.forEach(g=>g.st='');S.cur=null;save()};
+  $('#stAdd').onclick=()=>{const g=$('#stG').value,ls=parseCp($('#stT').value);if(!ls.length)return toast('Escribe al menos un nombre');ls.forEach((x,i)=>S.staff.push({id:Date.now()+i,g,n:x.n,r:x.r}));$('#stT').value='';save();toast(ls.length+' agregado(s)')};
+  $('#stL').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;S.staff=S.staff.filter(x=>x.id!=b.dataset.del);save()};
+  $('#stV').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;save();toast(S.view?'Pantalla pública: '+GR[S.view]:'Pantalla pública: desfile')};
+  const cdStart=t=>{S.cd={on:true,t:t,t0:Date.now(),label:$('#cdL').value.trim()};save();toast('Cuenta regresiva iniciada')};
+  $$('[data-min]').forEach(b=>b.onclick=()=>cdStart(Date.now()+(+b.dataset.min)*60000));
+  $$('[data-lb]').forEach(b=>b.onclick=()=>{$('#cdL').value=b.dataset.lb});
+  $('#cdAt').onclick=()=>{const v=$('#cdT').value;if(!v)return toast('Elige fecha y hora de inicio');const t=new Date(v).getTime();if(!(t>Date.now()))return toast('Esa hora ya pasó');cdStart(t)};
+  $$('[data-add]').forEach(b=>b.onclick=()=>{if(!S.cd.on)return toast('No hay cuenta activa');S.cd.t+=(+b.dataset.add)*60000;save()});
+  $('#cdX').onclick=()=>{S.cd.on=false;save();toast('Cuenta detenida')};
+  const doReset=()=>{if(!confirm('¿Volver a empezar? Todos quedan pendientes, la lista vuelve a su orden original y el podio queda vacío.'))return;S.gs.forEach(g=>g.st='');S.gs.sort((a,b)=>(a.o==null?1e9:a.o)-(b.o==null?1e9:b.o));renum();S.cur=null;S.view='';S.cd.on=false;save();toast('Listo: el desfile está al inicio')};
+  $('#rst').onclick=$('#rst2').onclick=doReset;
   $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='graduacion.json';a.click()};
   $('#imp').onclick=()=>$('#impF').click();
   $('#impF').onchange=async e=>{try{S=Object.assign({},DEF,JSON.parse(await e.target.files[0].text()));save();toast('Importado')}catch(_){toast('Archivo no válido')}};
