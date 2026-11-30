@@ -222,10 +222,16 @@ input[type=datetime-local]{background:rgba(255,255,255,.07);border:1px solid var
 .cda span{font-family:var(--cap);letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}.cda b{font-family:var(--disp);font-variant-numeric:tabular-nums;font-size:1.5em}
 @media(max-width:980px){#mnav{overflow-x:auto}#mnav button{flex:1 0 auto;padding:12px 10px}}
 @media(max-aspect-ratio:1/1),(max-width:800px){.cda{top:auto;bottom:4vh;right:3vw;left:3vw;justify-content:center}}
+
+label.chk{display:flex;gap:12px;align-items:center;color:var(--ink);font-size:15px;margin:2px 0;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac);flex:none}
+#clk{position:fixed;top:2.2vh;right:calc(3*var(--u));z-index:6;display:none;font-family:var(--disp);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(16px,calc(2.6*var(--u)),52px);line-height:1;padding:calc(.9*var(--u)) calc(1.8*var(--u));border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);backdrop-filter:blur(8px);border-radius:999px;color:var(--ink);box-shadow:0 0 calc(2*var(--u)) var(--glow)}
+body.hasclk .cda{right:calc(18*var(--u))}
+@media(max-aspect-ratio:1/1),(max-width:800px){body.hasclk .cda{right:3vw}}
 </style>
 </head>
 <body>
-<div id="bar"><div id="barN">Nadie en el podio</div><button class="btn" id="bLt">⏳ Atrasado</button><button class="btn gold" id="bNx">⏭ Siguiente</button></div><div id="ver"></div><div id="sync"></div><div id="toast"></div>
+<div id="bar"><div id="barN">Nadie en el podio</div><button class="btn" id="bLt">⏳ Atrasado</button><button class="btn gold" id="bNx">⏭ Siguiente</button></div><div id="ver"></div><div id="sync"></div><div id="clk"></div><div id="toast"></div>
 
 <div class="view" id="v-home"><div>
   <h1>🎓 Desfile de<br>Graduación</h1>
@@ -251,6 +257,7 @@ input[type=datetime-local]{background:rgba(255,255,255,.07);border:1px solid var
       <li>Abre la pantalla pública (proyector, tecla F o doble clic = pantalla completa) y la auxiliar en otros equipos con los enlaces de abajo. Cópialos con el botón: llevan el código de sala; sin él las otras pantallas no se sincronizan.</li>
     <li>Opcional: en “Plantel” pega los nombres (Nombre - Cargo, uno por línea) y muéstralos en la pantalla pública con los botones de cada grupo. Al llamar a un graduado vuelve solo al desfile.</li>
     <li>Opcional: en “Cuenta regresiva” elige qué comienza (programa, desfile, receso…) y los minutos, o una hora exacta. Se ve grande en las pantallas.</li>
+    <li>Opcional: en “Reloj” activa la hora actual en la pantalla pública y/o auxiliar.</li>
     </ol></details></div>
     <div class="card"><h3>Ahora en el podio</h3>
       <div id="now" class="row" style="margin-bottom:10px"></div>
@@ -267,6 +274,12 @@ input[type=datetime-local]{background:rgba(255,255,255,.07);border:1px solid var
       <label>O programar fecha y hora exacta</label><div class="row"><input type="datetime-local" id="cdT" style="flex:1;min-width:0"><button class="btn gold" id="cdAt">Programar</button></div>
       <div class="row" style="margin-top:10px"><button class="btn" data-add="-1">−1 min</button><button class="btn" data-add="1">+1 min</button><button class="btn" data-add="5">+5 min</button><button class="btn red" id="cdX">⏹ Detener</button></div>
       <p class="hint">Se ve grande en la pantalla pública y como aviso en la auxiliar. Al llegar a cero dice “¡Comenzamos!” y vuelve sola; si llamas a un graduado, también.</p></div>
+    <div class="card" id="cClk"><h3>🕒 Reloj (hora actual)</h3>
+      <label class="chk"><input type="checkbox" data-k="clkP"> Mostrar en la pantalla pública</label>
+      <label class="chk"><input type="checkbox" data-k="clkA"> Mostrar en la pantalla auxiliar</label>
+      <label class="chk"><input type="checkbox" data-k="clkS"> Con segundos</label>
+      <label class="chk"><input type="checkbox" data-k="clk12"> Formato de 12 horas (a. m. / p. m.)</label>
+      <p class="hint">Aparece arriba a la derecha y se actualiza solo. Usa la hora del equipo donde se abre la pantalla.</p></div>
     <div class="card" id="cLista"><h3>Lista de graduados <span id="cnt" class="hint"></span></h3><div class="row" style="margin-bottom:10px"><button class="btn red" id="rst2">↺ Volver a empezar</button><span class="hint">Todos quedan pendientes y la lista vuelve a su orden original.</span></div><ul id="list"></ul></div>
   </div><div>
     <div class="card" id="cfg"><h3>Ceremonia (reutilizable)</h3>
@@ -304,9 +317,9 @@ input[type=datetime-local]{background:rgba(255,255,255,.07);border:1px solid var
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='1.7',KEY='grad_v1';
+const VER='1.8',KEY='grad_v1';
 const GR={aut:'Autoridades e invitados',doc:'Plantel docente',adm:'Personal administrativo',ser:'Personal de servicio'};
-const DEF={title:'Ceremonia de Graduación',inst:'',career:'',detail:'',logo:'',ac:'#f6bd4a',gs:[],cur:null,media:'foto',video:'',promo:'',lema:'',padrino:'',staff:[],view:'',cd:{on:false,t:0,t0:0,label:''},ts:0};
+const DEF={title:'Ceremonia de Graduación',inst:'',career:'',detail:'',logo:'',ac:'#f6bd4a',gs:[],cur:null,media:'foto',video:'',promo:'',lema:'',padrino:'',staff:[],view:'',cd:{on:false,t:0,t0:0,label:''},clkP:false,clkA:false,clkS:false,clk12:false,ts:0};
 let S=Object.assign({},DEF),edit=null,upPh='';
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 $('#ver').textContent='Graduación v'+VER;
@@ -352,7 +365,9 @@ const cdLb=()=>esc(S.cd.label||'Inicia el programa');
 const cdHTML=()=>`<div class="cdw"><div class="cdl">${cdLb()}</div><div class="cdn" id="cdn"></div><div class="cdb"><i></i></div><div class="cdd">${esc(new Date(S.cd.t).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false}))} hs</div></div>`;
 const cdA=()=>`<div class="cda"><span>${cdLb()}</span><b id="cdn"></b></div>`;
 let cdLast=null;
-function tickCd(){const v=route(),n=$('#v-'+v+' #cdn');
+function clk(){const ck=$('#clk'),v=route(),on=(v==='publico'&&S.clkP)||(v==='aux'&&S.clkA);ck.style.display=on?'block':'none';document.body.classList.toggle('hasclk',!!on);
+  if(on)ck.textContent=new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',second:S.clkS?'2-digit':undefined,hour12:!!S.clk12})}
+function tickCd(){clk();const v=route(),n=$('#v-'+v+' #cdn');
   if(n&&S.cd&&S.cd.t){const ms=S.cd.t-Date.now(),tx=fmt(ms);n.textContent=tx;n.classList.toggle('go',ms<=0);n.classList.toggle('long',ms>0&&tx.length>5);n.classList.toggle('last',ms>0&&ms<=10000);const b=$('#v-'+v+' .cdb i');if(b)b.style.width=Math.max(0,Math.min(100,100*(Date.now()-S.cd.t0)/Math.max(1,S.cd.t-S.cd.t0)))+'%'}
   const a=cdActive();if(a!==cdLast){cdLast=a;if(v==='publico'||v==='aux')render()}
   const st=$('#cdS');if(st&&S.cd)st.textContent=S.cd.on?(S.cd.t>Date.now()?'Faltan '+fmt(S.cd.t-Date.now())+' · '+(S.cd.label||'Inicia el programa'):'La cuenta terminó'):'Sin cuenta regresiva activa'}
@@ -378,7 +393,7 @@ function rAux(){const c=cur(),up=upcoming(),late=S.gs.filter(g=>g.st==='late'),d
 /* admin */
 function rStaff(){$('#stV').innerHTML=Object.keys(GR).map(k=>`<button class="btn ${S.view===k?'on':''}" data-v="${k}">${esc(GR[k])} (${S.staff.filter(x=>x.g===k).length})</button>`).join('')+`<button class="btn gold" data-v="">↩ Volver al desfile</button>`;
   $('#stL').innerHTML=Object.keys(GR).map(k=>{const ls=S.staff.filter(x=>x.g===k);return ls.length?`<h4 class="gh">${esc(GR[k])}</h4>`+ls.map(x=>`<div class="sr"><span><b>${esc(x.n)}</b> <small>${esc(x.r)}</small></span><button data-del="${x.id}" title="Quitar">✕</button></div>`).join(''):''}).join('')||'<p class="hint">Aún no hay nombres.</p>'}
-function rAdmin(){rStaff();{const c0=cur();$('#barN').textContent=S.view?'Mostrando: '+GR[S.view]:c0?'Ahora: '+c0.n:'Nadie en el podio'}
+function rAdmin(){rStaff();$$('[data-k]').forEach(i=>i.checked=!!S[i.dataset.k]);{const c0=cur();$('#barN').textContent=S.view?'Mostrando: '+GR[S.view]:c0?'Ahora: '+c0.n:'Nadie en el podio'}
   if(!$('#cfg').contains(document.activeElement))$$('[data-c]').forEach(i=>{const v=S[i.dataset.c]||'';i.value=/^data:/.test(v)?'':v});
   const c=cur();$('#now').innerHTML=c?`${ph(c,'th')}<div><b style="font-size:20px">${esc(c.n)}</b><br><small class="hint">${esc(cpTxt(c))||'Sin acompañantes'}</small></div>`:'<span class="hint">Nadie en el podio. Pulsa ▶ en un graduado.</span>';
   $$('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.media));
@@ -415,6 +430,7 @@ function initAdmin(){
   $('#stAdd').onclick=()=>{const g=$('#stG').value,ls=parseCp($('#stT').value);if(!ls.length)return toast('Escribe al menos un nombre');ls.forEach((x,i)=>S.staff.push({id:Date.now()+i,g,n:x.n,r:x.r}));$('#stT').value='';save();toast(ls.length+' agregado(s)')};
   $('#stL').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;S.staff=S.staff.filter(x=>x.id!=b.dataset.del);save()};
   $('#stV').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;save();toast(S.view?'Pantalla pública: '+GR[S.view]:'Pantalla pública: desfile')};
+  $$('[data-k]').forEach(i=>i.onchange=()=>{S[i.dataset.k]=i.checked;save()});
   const cdStart=t=>{S.cd={on:true,t:t,t0:Date.now(),label:$('#cdL').value.trim()};save();toast('Cuenta regresiva iniciada')};
   $$('[data-min]').forEach(b=>b.onclick=()=>cdStart(Date.now()+(+b.dataset.min)*60000));
   $$('[data-lb]').forEach(b=>b.onclick=()=>{$('#cdL').value=b.dataset.lb});
